@@ -31,7 +31,10 @@ uniform vec4 u_k;     /* x:unused y:density z:intensity w:parallax */
 #define PKS .2
 #define JIT .34
 #define CN 9.
-const vec3 PAPER=vec3(.992,.988,.984),WASH=vec3(1.,.914,.863),LIGHT=vec3(1.,.635,.302),PRIM=vec3(1.,.416,.102),DEEP=vec3(.761,.322,.102);
+/* Palette, fed from the CSS custom properties so the shader follows the theme.
+   These were hardcoded light values, which painted a cream field behind the
+   dark theme and made the headline unreadable. */
+uniform vec3 PAPER, WASH, LIGHT, PRIM, DEEP;
 float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec2 h2(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+1.),f.x),f.y);}

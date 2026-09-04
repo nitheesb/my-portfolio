@@ -13,6 +13,31 @@ import { useMotion } from '../lib/motion';
  * lost, or the shader fails to compile, the canvas is dropped and these
  * gradients stand in. Nobody sees a blank hero.
  */
+/**
+ * Current theme, read straight off <html data-theme>.
+ *
+ * Deliberately not `useTheme()`: that hook owns its own state, so a second
+ * instance here would hold a separate copy and never hear about a toggle made
+ * from the nav. Watching the attribute is correct whoever changes it —
+ * the nav button, the pre-paint inline script, or the OS.
+ */
+function useThemeSignal() {
+  const [theme, setTheme] = useState<string>(() =>
+    typeof document === 'undefined'
+      ? 'light'
+      : document.documentElement.getAttribute('data-theme') ?? 'light',
+  );
+  useEffect(() => {
+    const root = document.documentElement;
+    const obs = new MutationObserver(() =>
+      setTheme(root.getAttribute('data-theme') ?? 'light'),
+    );
+    obs.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => obs.disconnect();
+  }, []);
+  return theme;
+}
+
 export default function HeroBackground({
   heroRef,
   headlineRef,
@@ -23,6 +48,7 @@ export default function HeroBackground({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [fallback, setFallback] = useState(false);
   const { calm } = useMotion();
+  const theme = useThemeSignal();
 
   useEffect(() => {
     const hero = heroRef.current;
@@ -38,7 +64,9 @@ export default function HeroBackground({
     });
     // Re-initialising on `calm` is intentional: boring mode swaps the animated
     // loop for a single settled frame, and that decision is made at setup.
-  }, [heroRef, headlineRef, calm]);
+    // `theme` is a dependency because the shader reads its palette from the CSS
+    // custom properties once, at link time.
+  }, [heroRef, headlineRef, calm, theme]);
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
@@ -49,7 +77,9 @@ export default function HeroBackground({
       {fallback && (
         <>
           <div
-            className={`absolute -inset-[15%] ${calm ? '' : 'animate-drift'}`}
+            // md: only — the background holds still on phones, matching the
+            // frozen WebGL frame this stands in for.
+            className={`absolute -inset-[15%] ${calm ? '' : 'md:animate-drift'}`}
             style={{
               background: [
                 'radial-gradient(38% 34% at 76% 30%, rgb(var(--brand-light) / .42) 0%, transparent 70%)',

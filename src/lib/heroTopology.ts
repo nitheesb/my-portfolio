@@ -4,10 +4,11 @@ import { HERO_FRAG } from './heroShader';
  * Hero topology background — raw WebGL1, one full-screen triangle, one shader.
  * No libraries.
  *
- * Reactivity: pointer (desktop), touch-drag and prompt-free gyroscope (Android),
- * and a slow autonomous orbit whenever there is no input at all — so the piece is
- * complete at rest and interaction is an enhancement, never the thing that makes
- * it exist.
+ * Desktop animates: pointer illumination, a mesh that bends toward the cursor,
+ * scroll parallax, and a slow autonomous orbit when there is no input at all —
+ * so the piece is complete at rest and interaction only enhances it.
+ *
+ * Touch devices get a single static frame. See `staticOnly` below.
  *
  * Budget: DPR capped at 2 desktop / 1.5 mobile, a hard pixel ceiling, an adaptive
  * one-way resolution drop when frames are missed, and the loop parked when the
@@ -48,6 +49,17 @@ export function initHeroTopology({
   const k = { ...KNOBS };
   const hover = matchMedia('(hover: hover)').matches;
   const coarse = matchMedia('(pointer: coarse)').matches;
+
+  /*
+   * Phones get the composition, not the animation.
+   *
+   * One frame is rendered and the loop never starts: no rAF, no watchdog timer,
+   * no touch or gyro listeners, no scroll parallax. The GPU does a single draw
+   * at mount and then goes idle for the rest of the visit, which is the right
+   * trade on a battery — a continuously animating background is the most
+   * expensive thing a phone can be asked to do for pure decoration.
+   */
+  const staticOnly = coarse;
 
   // Mobile profile: same composition, fewer pixels. Tuned here, not in the shader.
   if (coarse) {
@@ -123,10 +135,29 @@ export function initHeroTopology({
   g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
 
   const U: Record<string, WebGLUniformLocation | null> = {};
-  'u_res u_pix u_t u_ptr u_scr u_safe u_in u_glow u_k'
+  'u_res u_pix u_t u_ptr u_scr u_safe u_in u_glow u_k PAPER WASH LIGHT PRIM DEEP'
     .split(' ')
     .forEach((n) => (U[n] = g.getUniformLocation(prog, n)));
   g.uniform4f(U.u_k, k.speed, k.density, k.intensity, k.parallax);
+
+  /*
+   * Palette from the CSS custom properties, so the background follows the
+   * theme instead of always painting on light paper. The tokens are stored as
+   * space-separated 0-255 channel triplets ("13 12 15") because Tailwind needs
+   * that form for its <alpha-value> syntax.
+   */
+  const css = getComputedStyle(document.documentElement);
+  const rgb = (name: string, fallback: [number, number, number]) => {
+    const parts = css.getPropertyValue(name).trim().split(/[\s,]+/).map(Number);
+    return parts.length === 3 && parts.every((n) => Number.isFinite(n))
+      ? (parts.map((n) => n / 255) as [number, number, number])
+      : fallback;
+  };
+  g.uniform3fv(U.PAPER, rgb('--paper', [0.992, 0.988, 0.984]));
+  g.uniform3fv(U.WASH, rgb('--wash', [1, 0.914, 0.863]));
+  g.uniform3fv(U.LIGHT, rgb('--brand-light', [1, 0.635, 0.302]));
+  g.uniform3fv(U.PRIM, rgb('--brand', [1, 0.416, 0.102]));
+  g.uniform3fv(U.DEEP, rgb('--brand-deep', [0.761, 0.322, 0.102]));
 
   // Hero space: origin at centre, short edge = 1 unit, y up.
   let W = 1,
@@ -260,7 +291,7 @@ export function initHeroTopology({
   }
 
   function start() {
-    if (running || lost || !visible || document.hidden || calm) return;
+    if (running || lost || !visible || document.hidden || calm || staticOnly) return;
     running = true;
     last = 0;
     raf = requestAnimationFrame(loop);
@@ -269,7 +300,7 @@ export function initHeroTopology({
     running = false;
     cancelAnimationFrame(raf);
   }
-  /** One settled frame, no loop — reduced motion and boring mode. */
+  /** One settled frame, no loop — reduced motion, boring mode, and all phones. */
   function still() {
     t = 8.5;
     inT = 1;
@@ -287,12 +318,15 @@ export function initHeroTopology({
    * once a second so the compositor actually presents it. Silent whenever rAF
    * is healthy.
    */
-  const watchdog = window.setInterval(() => {
-    if (running && !document.hidden && performance.now() - lastFrame > 350) {
-      tick(performance.now());
-      if (++wd % 4 === 0) hero.style.opacity = hero.style.opacity ? '' : '0.999';
-    }
-  }, 250);
+  const watchdog =
+    staticOnly || calm
+      ? 0
+      : window.setInterval(() => {
+          if (running && !document.hidden && performance.now() - lastFrame > 350) {
+            tick(performance.now());
+            if (++wd % 4 === 0) hero.style.opacity = hero.style.opacity ? '' : '0.999';
+          }
+        }, 250);
 
   /* ── Input ─────────────────────────────────────────────── */
 
@@ -336,7 +370,9 @@ export function initHeroTopology({
     hero.addEventListener('pointermove', onPointerMove, { passive: true });
     hero.addEventListener('pointerleave', onPointerLeave);
   }
-  if (coarse || !hover) {
+  // Touch-drag and gyro exist only to steer a running loop. With the frame
+  // frozen there is nothing for them to move, so they are never attached.
+  if (!staticOnly && (coarse || !hover)) {
     // Passive, so page scroll keeps working while the finger steers the cluster.
     hero.addEventListener('touchstart', onTouch, { passive: true });
     hero.addEventListener('touchmove', onTouch, { passive: true });
@@ -358,9 +394,14 @@ export function initHeroTopology({
   };
   const onVisibility = () => (document.hidden ? stop() : start());
 
-  addEventListener('scroll', onScroll, { passive: true });
+  // Scroll only feeds parallax, and visibility only starts/stops the loop.
+  // Neither does anything once the frame is frozen. Resize still matters:
+  // rotating the phone must re-render the static frame at the new size.
+  if (!staticOnly) {
+    addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('visibilitychange', onVisibility);
+  }
   addEventListener('resize', resize);
-  document.addEventListener('visibilitychange', onVisibility);
 
   // Re-measure the safe zone once webfonts land, or the headline rect is wrong.
   document.fonts?.ready.then(() => {
@@ -368,8 +409,9 @@ export function initHeroTopology({
     if (!running) draw(0);
   });
 
+  // Parks the loop when the hero scrolls away. Pointless with no loop to park.
   const io =
-    'IntersectionObserver' in window
+    !staticOnly && 'IntersectionObserver' in window
       ? new IntersectionObserver((entries) => {
           visible = entries[0].isIntersecting;
           if (visible) start();
@@ -388,7 +430,7 @@ export function initHeroTopology({
 
   t0 = performance.now();
   resize();
-  if (calm) still();
+  if (calm || staticOnly) still();
   else start();
 
   return () => {
