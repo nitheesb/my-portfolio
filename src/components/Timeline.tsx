@@ -20,7 +20,7 @@ export default function Timeline() {
   const chronological = [...ROLES].reverse();
 
   return (
-    <section id="work" className="mx-auto w-full max-w-shell px-5 pt-24 sm:px-6">
+    <section id="work" className="mx-auto w-full max-w-shell px-5 pt-16 sm:px-6 sm:pt-24">
       <Reveal>
         <Eyebrow right="Sep 2016 → present">Experience</Eyebrow>
         <h2 className="mb-8 max-w-[16ch] text-[clamp(26px,4vw,44px)] font-extrabold leading-[1.05] tracking-[-0.035em]">

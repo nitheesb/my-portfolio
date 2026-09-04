@@ -38,6 +38,24 @@ function useThemeSignal() {
   return theme;
 }
 
+/**
+ * Below Tailwind's `md` breakpoint. Initialised synchronously so the canvas is
+ * never mounted-then-unmounted on a phone during the first render.
+ */
+function useIsMobile() {
+  const query = '(max-width: 767.98px)';
+  const [mobile, setMobile] = useState<boolean>(
+    () => typeof window !== 'undefined' && window.matchMedia(query).matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const on = () => setMobile(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return mobile;
+}
+
 export default function HeroBackground({
   heroRef,
   headlineRef,
@@ -50,6 +68,7 @@ export default function HeroBackground({
   const [fallback, setFallback] = useState(false);
   const { calm } = useMotion();
   const theme = useThemeSignal();
+  const mobile = useIsMobile();
 
   // Initial calm value for the mount effect, without making it a dependency.
   const calmRef = useRef(calm);
@@ -70,7 +89,7 @@ export default function HeroBackground({
   useEffect(() => {
     const hero = heroRef.current;
     const canvas = canvasRef.current;
-    if (!hero || !canvas) return;
+    if (!hero || !canvas || mobile) return;
 
     const inst = initHeroTopology({
       hero,
@@ -84,8 +103,10 @@ export default function HeroBackground({
       inst.destroy();
       instance.current = null;
     };
+    // `mobile` is a safe dependency, unlike calm/theme: when it flips, the
+    // <canvas> element itself is swapped, so the rebuild gets a fresh context.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [heroRef, headlineRef]);
+  }, [heroRef, headlineRef, mobile]);
 
   useEffect(() => {
     instance.current?.setCalm(calm);
@@ -97,11 +118,28 @@ export default function HeroBackground({
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-      {!fallback && (
+      {/*
+        Phones get a plain background. The lattice needs a cursor to answer
+        to and room to breathe; on a 375px screen it has neither, and it
+        fights the copy. One warm bloom, top-right, and paper.
+      */}
+      {mobile && (
+        <div
+          className="absolute inset-0"
+          style={{
+            background: [
+              'radial-gradient(120% 70% at 88% 0%, rgb(var(--brand) / 0.16), transparent 62%)',
+              'radial-gradient(80% 45% at 0% 100%, rgb(var(--brand-light) / 0.07), transparent 60%)',
+            ].join(','),
+          }}
+        />
+      )}
+
+      {!mobile && !fallback && (
         <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full" />
       )}
 
-      {fallback && (
+      {!mobile && fallback && (
         <>
           <div
             // md: only — the background holds still on phones, matching the
@@ -126,13 +164,6 @@ export default function HeroBackground({
           />
         </>
       )}
-
-      {/*
-        Portrait scrim. The shader damps itself under the headline, but on a
-        9:19.5 screen the proof line, lede and buttons sit well below that rect
-        and would otherwise read against a live mesh. Desktop does not need it.
-      */}
-      <div className="absolute inset-x-0 bottom-0 h-[64%] bg-gradient-to-t from-paper via-paper/90 to-transparent md:hidden" />
 
       {/* Hand-off to the Ledger below. */}
       <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-paper to-transparent" />

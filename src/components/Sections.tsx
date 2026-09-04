@@ -7,7 +7,7 @@ import { Eyebrow, Reveal } from './primitives';
 
 export function Status() {
   return (
-    <section className="mx-auto w-full max-w-shell px-5 pt-24 sm:px-6">
+    <section className="mx-auto w-full max-w-shell px-5 pt-16 sm:px-6 sm:pt-24">
       <Reveal>
         <div className="card p-6 sm:p-8">
           <dl className="grid gap-6 sm:grid-cols-[auto_1fr] sm:gap-x-10 sm:gap-y-7">
@@ -58,7 +58,7 @@ export function Status() {
 
 export function Stack() {
   return (
-    <section id="stack" className="mx-auto w-full max-w-shell px-5 pt-24 sm:px-6">
+    <section id="stack" className="mx-auto w-full max-w-shell px-5 pt-16 sm:px-6 sm:pt-24">
       <Reveal>
         <Eyebrow right="Depth, not breadth">Stack</Eyebrow>
         <h2 className="mb-9 max-w-[16ch] text-[clamp(26px,4vw,44px)] font-extrabold leading-[1.05] tracking-[-0.035em]">
@@ -97,7 +97,7 @@ export function Stack() {
 
 export function Services() {
   return (
-    <section id="services" className="mx-auto w-full max-w-shell px-5 pt-24 sm:px-6">
+    <section id="services" className="mx-auto w-full max-w-shell px-5 pt-16 sm:px-6 sm:pt-24">
       <Reveal>
         <Eyebrow right="Consulting · contract · full-time">Hired for</Eyebrow>
         <h2 className="mb-9 max-w-[16ch] text-[clamp(26px,4vw,44px)] font-extrabold leading-[1.05] tracking-[-0.035em]">
@@ -143,7 +143,7 @@ export function Services() {
 
 export function Principles() {
   return (
-    <section className="mx-auto w-full max-w-shell px-5 pt-24 sm:px-6">
+    <section className="mx-auto w-full max-w-shell px-5 pt-16 sm:px-6 sm:pt-24">
       <Reveal>
         <Eyebrow>How I work</Eyebrow>
       </Reveal>

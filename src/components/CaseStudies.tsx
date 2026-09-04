@@ -36,7 +36,7 @@ export default function CaseStudies() {
   }, []);
 
   return (
-    <section id="cases" className="mx-auto w-full max-w-shell px-5 pt-24 sm:px-6">
+    <section id="cases" className="mx-auto w-full max-w-shell px-5 pt-16 sm:px-6 sm:pt-24">
       <Reveal>
         <Eyebrow right={`${CASE_STUDIES.length} studies`}>Selected work</Eyebrow>
         <h2 className="mb-9 max-w-[18ch] text-[clamp(26px,4vw,44px)] font-extrabold leading-[1.05] tracking-[-0.035em]">

@@ -49,7 +49,7 @@ export default function Hero() {
     <header
       ref={heroRef}
       id="top"
-      className="relative overflow-hidden px-5 pb-32 pt-24 sm:px-6 md:min-h-[100svh] md:pb-24 md:pt-28"
+      className="relative overflow-hidden px-5 pb-32 pt-12 sm:px-6 md:min-h-[100svh] md:pb-24 md:pt-28"
     >
       <HeroBackground heroRef={heroRef} headlineRef={headlineRef} />
 
@@ -80,12 +80,17 @@ export default function Hero() {
           </h1>
 
           <ul
-            className="rise mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[11px] tracking-[0.03em] text-muted sm:text-[12px]"
+            className="rise mt-7 flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-[0.03em] text-muted sm:gap-x-3 sm:gap-y-2 sm:text-[12px]"
             style={{ ['--d' as string]: '0.6s' }}
           >
             {[`${years} yrs`, ...PROFILE.proof.slice(1)].map((item, i) => (
-              <li key={item} className="flex items-center gap-3">
-                {i > 0 && <span className="text-brand/50" aria-hidden="true">·</span>}
+              // Chips on phones — a wrapped inline list leaves a stray "·"
+              // leading the second line. Inline with dots from sm: up.
+              <li
+                key={item}
+                className="flex items-center gap-3 rounded-full border border-line bg-paper/70 px-2.5 py-1 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:py-0"
+              >
+                {i > 0 && <span className="hidden text-brand/50 sm:inline" aria-hidden="true">·</span>}
                 <span className={i === 0 ? 'font-semibold text-ink' : ''}>{item}</span>
               </li>
             ))}
@@ -99,17 +104,17 @@ export default function Hero() {
             <span className="sm:hidden">{PROFILE.ledeShort}</span>
           </p>
 
-          <div className="rise mt-9 flex flex-wrap items-center gap-2.5" style={{ ['--d' as string]: '0.84s' }}>
+          <div className="rise mt-8 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center" style={{ ['--d' as string]: '0.84s' }}>
             <a
               href="#contact"
-              className="group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3.5 text-[14px] font-bold text-paper transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand hover:shadow-lg hover:shadow-brand/30"
+              className="group col-span-2 inline-flex items-center justify-center gap-2 rounded-full bg-ink px-6 py-3.5 sm:col-auto text-[14px] font-bold text-paper transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand hover:shadow-lg hover:shadow-brand/30"
             >
               Let's talk
               <span className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">→</span>
             </a>
             <a
               href={PROFILE.resume}
-              className="rounded-full border border-line bg-paper/70 px-5 py-3.5 text-[14px] font-semibold backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-brand hover:text-brand"
+              className="rounded-full border border-line bg-paper/70 px-5 py-3.5 text-center text-[14px] font-semibold backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-brand hover:text-brand"
             >
               CV (PDF)
             </a>
@@ -117,7 +122,7 @@ export default function Hero() {
               href={PROFILE.linkedin}
               target="_blank"
               rel="noreferrer"
-              className="rounded-full border border-line bg-paper/70 px-5 py-3.5 text-[14px] font-semibold backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-brand hover:text-brand"
+              className="rounded-full border border-line bg-paper/70 px-5 py-3.5 text-center text-[14px] font-semibold backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-brand hover:text-brand"
             >
               LinkedIn
             </a>

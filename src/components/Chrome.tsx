@@ -243,7 +243,7 @@ export function ThumbDock() {
 
 export function Contact() {
   return (
-    <section id="contact" className="mx-auto w-full max-w-shell px-5 pt-24 sm:px-6">
+    <section id="contact" className="mx-auto w-full max-w-shell px-5 pt-16 sm:px-6 sm:pt-24">
       <div className="card relative overflow-hidden border-transparent bg-ink p-9 text-center sm:p-16">
         {/* Single warm bloom, drawn with a gradient rather than a blurred div. */}
         <div

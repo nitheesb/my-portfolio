@@ -33,6 +33,12 @@ export function useHasPointer() {
 /**
  * Counts a number up when the element scrolls into view. Runs once.
  * Falls straight to the final value under reduced motion.
+ *
+ * Two wall-clock failsafes, because this animates *data*: a stalled rAF
+ * leaving "14.4%" on a row labelled uptime is worse than showing nothing.
+ *  - once the count starts, the final value is forced at duration + 300ms;
+ *  - if the observer has not fired within 1.8s of mount, the final value is
+ *    shown anyway (a late visitor sees the number, just without the count).
  */
 export function useCountUp(target: number, decimals = 0, duration = 1400) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -47,10 +53,17 @@ export function useCountUp(target: number, decimals = 0, duration = 1400) {
       return;
     }
     let raf = 0;
+    let settle = 0;
+    const finish = () => {
+      cancelAnimationFrame(raf);
+      setValue(target);
+    };
+    const failsafe = window.setTimeout(finish, 1800);
     const io = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
         io.disconnect();
+        settle = window.setTimeout(finish, duration + 300);
         const start = performance.now();
         const tick = (now: number) => {
           const t = Math.min(1, (now - start) / duration);
@@ -67,6 +80,8 @@ export function useCountUp(target: number, decimals = 0, duration = 1400) {
     return () => {
       io.disconnect();
       cancelAnimationFrame(raf);
+      clearTimeout(failsafe);
+      clearTimeout(settle);
     };
   }, [target, decimals, duration, reduced]);
 

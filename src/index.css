@@ -111,17 +111,28 @@
     border-radius: theme('borderRadius.card');
     background: rgb(var(--card-bg) / var(--card-alpha));
     border: 1px solid rgb(var(--line) / var(--line-alpha));
-    /* backdrop-filter is expensive at full-page scale; only cards get it, and
-       only where the browser supports it without falling back to a repaint. */
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    /* Frosted from md: up only — see the media query after this block. */
     transition:
       transform 0.45s cubic-bezier(0.2, 1, 0.3, 1),
       box-shadow 0.45s cubic-bezier(0.2, 1, 0.3, 1),
       border-color 0.45s;
   }
 
-  /* Cursor-tracked highlight. Driven by --mx/--my set in Card's onPointerMove. */
+  /* Frosting is a desktop pleasure. On a phone there is no mesh behind the
+     cards to see through, backdrop-filter is the single most expensive thing
+     the compositor is asked to do, and a solid card simply reads cleaner. */
+  @media (min-width: 768px) {
+    .card {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+  }
+  @media (max-width: 767.98px) {
+    :root { --card-alpha: 0.94; }
+    [data-theme='dark'] { --card-alpha: 0.88; }
+  }
+
+  /* Cursor-tracked highlight. Driven by --mx/--my set by useCardSpotlight. */
   .card--live::before {
     content: '';
     position: absolute;
