@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { initHeroTopology } from '../lib/heroTopology';
+import { initHeroTopology, type HeroInstance } from '../lib/heroTopology';
 import { useMotion } from '../lib/motion';
 
 /**
@@ -46,27 +46,54 @@ export default function HeroBackground({
   headlineRef: RefObject<HTMLElement>;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const instance = useRef<HeroInstance | null>(null);
   const [fallback, setFallback] = useState(false);
   const { calm } = useMotion();
   const theme = useThemeSignal();
 
+  // Initial calm value for the mount effect, without making it a dependency.
+  const calmRef = useRef(calm);
+  calmRef.current = calm;
+
+  /*
+   * Initialise exactly once. Theme and boring-mode changes are pushed into the
+   * running instance below, never by re-running this effect.
+   *
+   * That distinction matters. An earlier version listed `calm` and `theme` as
+   * dependencies, so every toggle tore the instance down and built a new one.
+   * The teardown called loseContext() on the canvas; the rebuild then asked the
+   * same canvas node for a WebGL context and got the same, now-lost one back.
+   * Shaders will not compile on a lost context, the fallback path fired, and
+   * the mesh vanished until a reload produced a fresh canvas. The two toggles
+   * in the nav were, in effect, a "turn the background off" button.
+   */
   useEffect(() => {
     const hero = heroRef.current;
     const canvas = canvasRef.current;
     if (!hero || !canvas) return;
 
-    return initHeroTopology({
+    const inst = initHeroTopology({
       hero,
       canvas,
       headline: headlineRef.current,
-      calm,
+      calm: calmRef.current,
       onFallback: () => setFallback(true),
     });
-    // Re-initialising on `calm` is intentional: boring mode swaps the animated
-    // loop for a single settled frame, and that decision is made at setup.
-    // `theme` is a dependency because the shader reads its palette from the CSS
-    // custom properties once, at link time.
-  }, [heroRef, headlineRef, calm, theme]);
+    instance.current = inst;
+    return () => {
+      inst.destroy();
+      instance.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [heroRef, headlineRef]);
+
+  useEffect(() => {
+    instance.current?.setCalm(calm);
+  }, [calm]);
+
+  useEffect(() => {
+    instance.current?.setPalette();
+  }, [theme]);
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">

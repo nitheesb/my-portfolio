@@ -15,6 +15,22 @@ import { HERO_FRAG } from './heroShader';
  * hero is off-screen or the tab is hidden.
  */
 
+/**
+ * A running background. Theme and calm changes are pushed in through these,
+ * never by tearing the instance down: a canvas can hold only one WebGL context,
+ * so losing it and re-initialising on the same node hands the rebuild a dead
+ * context and the shader silently fails to compile.
+ */
+export type HeroInstance = {
+  destroy: () => void;
+  /** Re-read the palette from the CSS custom properties and repaint. */
+  setPalette: () => void;
+  /** Pause to a single frame (true) or resume the loop (false). */
+  setCalm: (calm: boolean) => void;
+};
+
+const NOOP: HeroInstance = { destroy() {}, setPalette() {}, setCalm() {} };
+
 export type HeroHandles = {
   hero: HTMLElement;
   canvas: HTMLCanvasElement;
@@ -45,8 +61,9 @@ export function initHeroTopology({
   headline,
   calm,
   onFallback,
-}: HeroHandles): () => void {
+}: HeroHandles): HeroInstance {
   const k = { ...KNOBS };
+  let calmNow = calm;
   const hover = matchMedia('(hover: hover)').matches;
   const coarse = matchMedia('(pointer: coarse)').matches;
 
@@ -90,7 +107,7 @@ export function initHeroTopology({
   }
   if (!gl) {
     onFallback();
-    return () => {};
+    return NOOP;
   }
   const g = gl;
 
@@ -110,20 +127,20 @@ export function initHeroTopology({
   );
   if (!vs || !fs) {
     onFallback();
-    return () => {};
+    return NOOP;
   }
 
   const prog = g.createProgram();
   if (!prog) {
     onFallback();
-    return () => {};
+    return NOOP;
   }
   g.attachShader(prog, vs);
   g.attachShader(prog, fs);
   g.linkProgram(prog);
   if (!g.getProgramParameter(prog, g.LINK_STATUS)) {
     onFallback();
-    return () => {};
+    return NOOP;
   }
   g.useProgram(prog);
 
@@ -146,18 +163,21 @@ export function initHeroTopology({
    * space-separated 0-255 channel triplets ("13 12 15") because Tailwind needs
    * that form for its <alpha-value> syntax.
    */
-  const css = getComputedStyle(document.documentElement);
-  const rgb = (name: string, fallback: [number, number, number]) => {
-    const parts = css.getPropertyValue(name).trim().split(/[\s,]+/).map(Number);
-    return parts.length === 3 && parts.every((n) => Number.isFinite(n))
-      ? (parts.map((n) => n / 255) as [number, number, number])
-      : fallback;
-  };
-  g.uniform3fv(U.PAPER, rgb('--paper', [0.992, 0.988, 0.984]));
-  g.uniform3fv(U.WASH, rgb('--wash', [1, 0.914, 0.863]));
-  g.uniform3fv(U.LIGHT, rgb('--brand-light', [1, 0.635, 0.302]));
-  g.uniform3fv(U.PRIM, rgb('--brand', [1, 0.416, 0.102]));
-  g.uniform3fv(U.DEEP, rgb('--brand-deep', [0.761, 0.322, 0.102]));
+  function applyPalette() {
+    const css = getComputedStyle(document.documentElement);
+    const rgb = (name: string, fallback: [number, number, number]) => {
+      const parts = css.getPropertyValue(name).trim().split(/[\s,]+/).map(Number);
+      return parts.length === 3 && parts.every((n) => Number.isFinite(n))
+        ? (parts.map((n) => n / 255) as [number, number, number])
+        : fallback;
+    };
+    g.uniform3fv(U.PAPER, rgb('--paper', [0.992, 0.988, 0.984]));
+    g.uniform3fv(U.WASH, rgb('--wash', [1, 0.914, 0.863]));
+    g.uniform3fv(U.LIGHT, rgb('--brand-light', [1, 0.635, 0.302]));
+    g.uniform3fv(U.PRIM, rgb('--brand', [1, 0.416, 0.102]));
+    g.uniform3fv(U.DEEP, rgb('--brand-deep', [0.761, 0.322, 0.102]));
+  }
+  applyPalette();
 
   // Hero space: origin at centre, short edge = 1 unit, y up.
   let W = 1,
@@ -291,7 +311,7 @@ export function initHeroTopology({
   }
 
   function start() {
-    if (running || lost || !visible || document.hidden || calm || staticOnly) return;
+    if (running || lost || !visible || document.hidden || calmNow || staticOnly) return;
     running = true;
     last = 0;
     raf = requestAnimationFrame(loop);
@@ -318,8 +338,10 @@ export function initHeroTopology({
    * once a second so the compositor actually presents it. Silent whenever rAF
    * is healthy.
    */
+  // Created whenever a loop is possible at all; it only acts while `running`,
+  // so it is inert in boring mode and costs one cheap check every 250ms.
   const watchdog =
-    staticOnly || calm
+    staticOnly
       ? 0
       : window.setInterval(() => {
           if (running && !document.hidden && performance.now() - lastFrame > 350) {
@@ -430,10 +452,10 @@ export function initHeroTopology({
 
   t0 = performance.now();
   resize();
-  if (calm || staticOnly) still();
+  if (calmNow || staticOnly) still();
   else start();
 
-  return () => {
+  const destroy = () => {
     stop();
     clearInterval(watchdog);
     io?.disconnect();
@@ -449,7 +471,32 @@ export function initHeroTopology({
     document.removeEventListener('visibilitychange', onVisibility);
     canvas.removeEventListener('webglcontextlost', onContextLost);
     hero.style.opacity = '';
-    const lose = g.getExtension('WEBGL_lose_context');
-    lose?.loseContext();
+    g.deleteBuffer(buf);
+    g.deleteProgram(prog);
+    g.deleteShader(vs);
+    g.deleteShader(fs);
+    // Only on real unmount — the canvas node is leaving the DOM with us.
+    g.getExtension('WEBGL_lose_context')?.loseContext();
+  };
+
+  return {
+    destroy,
+    setPalette() {
+      if (lost) return;
+      applyPalette();
+      if (!running) draw(0);
+    },
+    setCalm(next) {
+      if (lost) return;
+      calmNow = next;
+      if (next) {
+        // Pause where it is rather than jumping to the canned still frame —
+        // the visitor just pressed a button and should not see the mesh leap.
+        stop();
+        draw(0);
+      } else {
+        start();
+      }
+    },
   };
 }
