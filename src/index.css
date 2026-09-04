@@ -1,0 +1,351 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ═══════════════════════════════════════════════════════════
+   TOKENS — light is the primary theme; dark is a token swap.
+   Channel triplets so Tailwind's <alpha-value> works.
+   ═══════════════════════════════════════════════════════════ */
+:root {
+  --brand: 255 106 26;
+  --brand-light: 255 162 77;
+  --brand-deep: 194 82 26;
+  --wash: 255 233 220;
+  --paper: 253 252 251;
+  --ink: 20 19 23;
+  --muted: 107 104 116;
+  --faint: 165 167 174;
+  --line: 20 19 23;
+  --line-alpha: 0.08;
+  --ok: 22 179 100;
+  --card-bg: 255 255 255;
+  --card-alpha: 0.72;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --brand: 255 122 48;
+  --brand-light: 255 170 96;
+  --brand-deep: 255 90 20;
+  --wash: 48 28 18;
+  --paper: 13 12 15;
+  --ink: 244 242 245;
+  --muted: 154 150 163;
+  --faint: 108 105 116;
+  --line: 244 242 245;
+  --line-alpha: 0.11;
+  --ok: 52 199 123;
+  --card-bg: 26 24 30;
+  --card-alpha: 0.6;
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    border-color: rgb(var(--line) / var(--line-alpha));
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* Anchors land below the floating nav rather than under it. */
+    scroll-padding-top: 96px;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    /* overflow-x: clip beats hidden here — hidden on body creates a scroll
+       container that breaks position: sticky in the nav. */
+    overflow-x: clip;
+    /* Stops iOS Safari inflating font sizes in landscape. */
+    text-size-adjust: 100%;
+  }
+
+  ::selection {
+    background: rgb(var(--brand) / 0.22);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--brand));
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  /* Scrollbar, desktop only. */
+  @media (pointer: fine) {
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgb(var(--brand) / 0.3);
+      border-radius: 99px;
+      border: 3px solid rgb(var(--paper));
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgb(var(--brand) / 0.55);
+    }
+  }
+}
+
+@layer components {
+  /* ── Bento card ───────────────────────────────────────── */
+  .card {
+    position: relative;
+    overflow: hidden;
+    border-radius: theme('borderRadius.card');
+    background: rgb(var(--card-bg) / var(--card-alpha));
+    border: 1px solid rgb(var(--line) / var(--line-alpha));
+    /* backdrop-filter is expensive at full-page scale; only cards get it, and
+       only where the browser supports it without falling back to a repaint. */
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    transition:
+      transform 0.45s cubic-bezier(0.2, 1, 0.3, 1),
+      box-shadow 0.45s cubic-bezier(0.2, 1, 0.3, 1),
+      border-color 0.45s;
+  }
+
+  /* Cursor-tracked highlight. Driven by --mx/--my set in Card's onPointerMove. */
+  .card--live::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s;
+    background: radial-gradient(
+      340px circle at var(--mx, 50%) var(--my, 50%),
+      rgb(var(--brand) / 0.1),
+      transparent 62%
+    );
+  }
+
+  /* Gradient hairline that lights up on hover, drawn with a masked border. */
+  .card--live::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.45s;
+    background: linear-gradient(140deg, rgb(var(--brand) / 0.65), transparent 45%);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card--live:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 22px 50px -18px rgb(var(--brand) / 0.3);
+    }
+    .card--live:hover::before,
+    .card--live:hover::after {
+      opacity: 1;
+    }
+  }
+
+  /* Touch devices get a press state instead of a hover state — the tactile
+     equivalent, and it fires on the tap the user already makes. */
+  @media (hover: none) {
+    .card--live:active {
+      transform: scale(0.985);
+      box-shadow: 0 10px 30px -14px rgb(var(--brand) / 0.35);
+    }
+    .card--live:active::after {
+      opacity: 1;
+    }
+  }
+
+  /* ── Status pulse ─────────────────────────────────────── */
+  .pulse {
+    box-shadow: 0 0 0 0 rgb(var(--brand) / 0.55);
+    animation: pulse-ring 2.2s infinite;
+  }
+  @keyframes pulse-ring {
+    70% {
+      box-shadow: 0 0 0 8px rgb(var(--brand) / 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgb(var(--brand) / 0);
+    }
+  }
+
+  /* ── Gradient text ────────────────────────────────────── */
+  .grad {
+    background: linear-gradient(100deg, rgb(var(--brand)), rgb(var(--brand-light)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* ── Marquee ──────────────────────────────────────────── */
+  .marquee-mask {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+
+  /* ── Thumb-zone safe area for the mobile action bar ───── */
+  .safe-bottom {
+    padding-bottom: max(env(safe-area-inset-bottom), 0.75rem);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CRAFT LAYER — the details a UI engineer notices
+   ═══════════════════════════════════════════════════════════ */
+@layer base {
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+}
+
+@layer components {
+  /* ── Film grain. A static SVG-noise image in a fixed layer, not a live
+        filter, so it costs one composited quad and nothing per frame. ── */
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 800;
+    pointer-events: none;
+    opacity: 0.045;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 240px 240px;
+  }
+  [data-theme='dark'] .grain { mix-blend-mode: screen; opacity: 0.06; }
+
+  /* ── Hero entrance choreography ── */
+  .rise {
+    opacity: 0;
+    animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--d, 0s);
+  }
+  .rise-word {
+    display: inline-block;
+    opacity: 0;
+    animation: rise-word 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--d, 0s);
+  }
+  .rise-card {
+    opacity: 0;
+    animation: rise-card 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.35s both;
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translate3d(0, 18px, 0); filter: blur(6px); }
+    to   { opacity: 1; transform: none; filter: blur(0); }
+  }
+  @keyframes rise-word {
+    from { opacity: 0; transform: translate3d(0, 0.35em, 0) rotate(1.5deg); filter: blur(8px); }
+    to   { opacity: 1; transform: none; filter: blur(0); }
+  }
+  @keyframes rise-card {
+    from { opacity: 0; transform: translate3d(28px, 24px, 0) rotate(2.5deg) scale(0.97); }
+    to   { opacity: 1; transform: none; }
+  }
+  html.calm .rise, html.calm .rise-word, html.calm .rise-card { animation: none; opacity: 1; }
+
+  /* ── Tilt card (hero photo) ── */
+  .tilt-scene { perspective: 1200px; }
+  .tilt-card {
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  .tilt-sheen {
+    background: radial-gradient(
+      420px circle at var(--gx, 50%) var(--gy, 50%),
+      rgb(255 255 255 / 0.22),
+      transparent 60%
+    );
+    mix-blend-mode: soft-light;
+  }
+  html.calm .tilt-card { transform: none; }
+
+  /* ── Self-drawing sparkline ── */
+  .spark-draw path.line {
+    stroke-dasharray: 260;
+    stroke-dashoffset: 260;
+    transition: stroke-dashoffset 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s;
+  }
+  .spark-draw path.area {
+    opacity: 0;
+    transition: opacity 0.8s ease 0.9s;
+  }
+  .spark-draw.on path.line { stroke-dashoffset: 0; }
+  .spark-draw.on path.area { opacity: 1; }
+  html.calm .spark-draw path.line { stroke-dashoffset: 0; transition: none; }
+  html.calm .spark-draw path.area { opacity: 1; transition: none; }
+
+  /* ── Disclosure that actually animates (grid-rows trick) ── */
+  .disclose {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .disclose[data-open='true'] { grid-template-rows: 1fr; }
+  .disclose > div { overflow: hidden; min-height: 0; }
+
+  /* ── Link underline that draws in from the left ── */
+  .u-draw {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    transition: background-size 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+    padding-bottom: 2px;
+  }
+  .u-draw:hover, .u-draw:focus-visible { background-size: 100% 1px; }
+
+  /* ── Big-type footer ── */
+  .outline-type {
+    -webkit-text-stroke: 1.5px rgb(var(--ink) / 0.3);
+    color: transparent;
+    transition: color 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), -webkit-text-stroke-color 0.6s;
+  }
+  .outline-type:hover {
+    color: rgb(var(--brand));
+    -webkit-text-stroke-color: rgb(var(--brand));
+  }
+
+  /* ── Ledger row hover: number lifts, sparkline saturates ── */
+  .ledger-row { transition: background-color 0.3s; }
+  .ledger-row .ledger-num { transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), color 0.3s; }
+  @media (hover: hover) {
+    .ledger-row:hover .ledger-num { transform: translateX(-4px); color: rgb(var(--brand)); }
+  }
+
+  /* ── Tenure bar tooltip ── */
+  .tenure-seg { position: relative; }
+  .tenure-tip {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translate(-50%, 6px);
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+    transition: opacity 0.25s, transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .tenure-seg:hover .tenure-tip { opacity: 1; transform: translate(-50%, 0); }
+}

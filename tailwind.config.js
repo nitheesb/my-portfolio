@@ -1,76 +1,38 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-    './index.html',
-    './*.{ts,tsx}',
-    './components/**/*.{tsx,ts}',
-    './hooks/**/*.{ts,tsx}',
-    './contexts/**/*.{ts,tsx}',
-  ],
+  content: ['./index.html', './src/**/*.{ts,tsx}'],
+  darkMode: ['class', '[data-theme="dark"]'],
   theme: {
     extend: {
       colors: {
-        primary: '#ff5e00',
-        primaryLight: '#ff8c42',
-        secondary: '#1a1a2e',
-        bg: '#fafafa',
-        surface: '#f0f0f5',
-        surfaceLight: '#e8e8ee',
-        border: 'rgba(0, 0, 0, 0.08)',
+        // Every colour resolves through a CSS variable so the dark theme is a
+        // token swap in one place, not a second set of utility classes.
+        brand: 'rgb(var(--brand) / <alpha-value>)',
+        brandLight: 'rgb(var(--brand-light) / <alpha-value>)',
+        brandDeep: 'rgb(var(--brand-deep) / <alpha-value>)',
+        wash: 'rgb(var(--wash) / <alpha-value>)',
+        paper: 'rgb(var(--paper) / <alpha-value>)',
+        ink: 'rgb(var(--ink) / <alpha-value>)',
+        muted: 'rgb(var(--muted) / <alpha-value>)',
+        faint: 'rgb(var(--faint) / <alpha-value>)',
+        line: 'rgb(var(--line) / <alpha-value>)',
+        ok: 'rgb(var(--ok) / <alpha-value>)',
       },
       fontFamily: {
-        sans: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
-        display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
+      borderRadius: { card: '22px' },
+      maxWidth: { shell: '1180px' },
+      transitionTimingFunction: { out: 'cubic-bezier(.2,1,.3,1)' },
       animation: {
-        marquee: 'marquee 30s linear infinite',
-        'marquee-reverse': 'marquee-reverse 30s linear infinite',
-        shimmer: 'shimmer 3s linear infinite',
-        gradient: 'gradient-shift 15s ease infinite',
-        glow: 'glow-pulse 3s ease-in-out infinite',
-        float: 'float 6s ease-in-out infinite',
-        'spin-slow': 'spin 20s linear infinite',
-        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'border-glow': 'border-glow 3s ease-in-out infinite',
+        marquee: 'marquee 34s linear infinite',
+        'marquee-rev': 'marquee 34s linear infinite reverse',
+        drift: 'drift 24s ease-in-out infinite',
       },
       keyframes: {
-        marquee: {
-          '0%': { transform: 'translateX(0%)' },
-          '100%': { transform: 'translateX(-50%)' },
-        },
-        'marquee-reverse': {
-          '0%': { transform: 'translateX(-50%)' },
-          '100%': { transform: 'translateX(0%)' },
-        },
-        shimmer: {
-          '0%': { backgroundPosition: '-200% 0' },
-          '100%': { backgroundPosition: '200% 0' },
-        },
-        'gradient-shift': {
-          '0%, 100%': { backgroundPosition: '0% 50%' },
-          '50%': { backgroundPosition: '100% 50%' },
-        },
-        'glow-pulse': {
-          '0%, 100%': { boxShadow: '0 0 20px rgba(255, 94, 0, 0.1)' },
-          '50%': { boxShadow: '0 0 60px rgba(255, 94, 0, 0.25)' },
-        },
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-10px)' },
-        },
-        drift: {
-          '0%, 100%': { transform: 'translateX(-80px)' },
-          '50%': { transform: 'translateX(80px)' },
-        },
-        'drift-reverse': {
-          '0%, 100%': { transform: 'translateX(60px)' },
-          '50%': { transform: 'translateX(-60px)' },
-        },
-        'border-glow': {
-          '0%, 100%': { borderColor: 'rgba(255, 94, 0, 0.1)' },
-          '50%': { borderColor: 'rgba(255, 94, 0, 0.4)' },
-        },
+        marquee: { to: { transform: 'translateX(-50%)' } },
+        drift: { '50%': { transform: 'translate(6vw,5vh) scale(1.12)' } },
       },
     },
   },

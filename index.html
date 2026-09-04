@@ -1,127 +1,132 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FDFCFB" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0D0C0F" media="(prefers-color-scheme: dark)" />
 
-  <!-- SEO & Identity -->
-  <title>Nithees Balaji Mohan | Senior DevOps Lead & Kubernetes Expert</title>
-  <meta name="title" content="Nithees Balaji Mohan | Senior DevOps Lead & Kubernetes Expert">
-  <meta name="description"
-    content="Nithees Balaji Mohan is a Senior DevOps Lead specializing in GKE, AWS, Cost Optimization, and high-performance CI/CD. Transforming complex infrastructure into resilient, automated systems.">
-  <meta name="keywords"
-    content="Nithees Balaji Mohan, Nithees Balaji, DevOps Architect, Hire DevOps Engineer, Kubernetes Expert, AWS Cloud Architect, GCP Cost Optimization, Terraform, SRE, Site Reliability Engineering, Bangkok DevOps, Freelance DevOps Engineer">
-  <meta name="author" content="Nithees Balaji Mohan">
-  <meta name="robots" content="index, follow">
-  <meta name="language" content="English">
-
-  <!-- Canonical URL -->
+  <title>Nithees Balaji Mohan — Senior DevOps Engineer, Kubernetes &amp; Cloud, Bangkok</title>
+  <meta name="description" content="Nithees Balaji Mohan is a Senior DevOps Engineer in Bangkok with 10 years in Kubernetes, Terraform and GCP/AWS cost optimization. Led a zero-downtime GKE migration that cut cloud spend 18% while holding 99.99% uptime." />
+  <meta name="author" content="Nithees Balaji Mohan" />
   <link rel="canonical" href="https://nithees.vercel.app/" />
 
+  <meta name="keywords" content="Nithees Balaji Mohan, DevOps Engineer Bangkok, Kubernetes expert, GKE, AWS cloud architect, Terraform, SRE, cloud cost optimization, FinOps, platform engineering, hire DevOps engineer Thailand" />
 
-  <!-- Open Graph / Facebook / LinkedIn -->
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://nithees.vercel.app/">
-  <meta property="og:site_name" content="Nithees Balaji Portfolio">
-  <meta property="og:title" content="Nithees Balaji Mohan | Senior DevOps Lead & Kubernetes expert">
+  <!-- Open Graph -->
+  <meta property="og:type" content="profile" />
+  <meta property="og:site_name" content="Nithees Balaji Mohan" />
+  <meta property="og:title" content="Nithees Balaji Mohan — Senior DevOps Engineer" />
+  <meta property="og:description" content="10 years in Kubernetes, Terraform and cloud cost optimization. I keep production boring — and cloud bills smaller." />
+  <meta property="og:url" content="https://nithees.vercel.app/" />
+  <meta property="og:image" content="https://nithees.vercel.app/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Nithees Balaji Mohan, Senior DevOps Engineer" />
+  <meta property="og:locale" content="en_US" />
 
-  <meta property="og:description"
-    content="Nithees Balaji Mohan specializing in Kubernetes, GCP/AWS Cost Optimization, and resilient CI/CD pipelines. Explore the mission logs.">
-  <meta property="og:image" content="https://nithees.vercel.app/profile.jpg">
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Nithees Balaji Mohan — Senior DevOps Engineer" />
+  <meta name="twitter:description" content="Kubernetes, Terraform, FinOps. A zero-downtime GKE migration that took 18% off the bill." />
+  <meta name="twitter:image" content="https://nithees.vercel.app/og.png" />
 
-  <!-- Twitter -->
-  <meta property="twitter:card" content="summary_large_image">
-  <meta property="twitter:url" content="https://nithees.vercel.app/">
-  <meta property="twitter:title" content="Nithees Balaji Mohan | Senior DevOps Lead">
+  <!-- Fonts: preconnect early, then a single non-blocking stylesheet. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" media="print" onload="this.media='all'" />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+  </noscript>
 
-  <meta property="twitter:description"
-    content="Senior DevOps Lead specializing in Kubernetes and Cloud Cost Reduction. Built for scale and speed.">
-  <meta property="twitter:image" content="https://nithees.vercel.app/profile.jpg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23FF6A1A'/%3E%3Ctext x='50' y='68' font-family='system-ui,sans-serif' font-size='54' font-weight='700' fill='white' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-  <!-- JSON-LD Structured Data -->
+  <!--
+    Theme is applied before first paint so a dark-mode visitor never sees a
+    white flash. Inline and synchronous on purpose.
+  -->
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('theme');
+        var dark = stored ? stored === 'dark'
+          : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+      } catch (e) { /* storage blocked — light theme is a fine default */ }
+    })();
+  </script>
+
+  <!-- Structured data. Kept in the static HTML so crawlers get it without executing the app. -->
   <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "Nithees Balaji Mohan",
-      "alternateName": ["Nithees Balaji", "NitheesBM"],
-      "url": "https://nithees.vercel.app",
-      "image": "https://nithees.vercel.app/profile.jpg",
-      "jobTitle": "Senior DevOps Lead",
-      "worksFor": {
-        "@type": "Organization",
-        "name": "Rabbit Care",
-        "sameAs": "https://rabbitcare.com/"
-      },
-      "alumniOf": [
-        {
-          "@type": "Organization",
-          "name": "Intertrust Technologies"
-        },
-        {
-          "@type": "Organization",
-          "name": "Brikl"
-        },
-        {
-          "@type": "Organization",
-          "name": "BYJU'S"
-        }
-      ],
-      "sameAs": [
-        "https://www.linkedin.com/in/nithees-balaji",
-        "https://github.com/nitheesb"
-      ],
-      "knowsAbout": [
-        "DevOps Architecture", 
-        "Kubernetes (GKE/EKS)", 
-        "Google Cloud Platform (GCP)",
-        "Amazon Web Services (AWS)", 
-        "Terraform", 
-        "Cloud Cost Optimization",
-        "CI/CD Implementation", 
-        "Site Reliability Engineering (SRE)"
-      ],
-      "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Bangkok",
-          "addressCountry": "TH"
-      },
-      "description": "Senior DevOps Architect and Kubernetes Specialist with 9+ years experience in high-performance cloud infrastructure, automation, and FinOps."
-    }
-    </script>
-
-
-  <!-- Favicon -->
-  <link rel="icon"
-    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%231a1a1a%22/><path d=%22M25 25 L50 50 L25 75 M60 75 L85 75%22 stroke=%22%23ff5e00%22 stroke-width=%2210%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>"
-    type="image/svg+xml">
-
-  <!-- Critical Asset Preload -->
-  <link rel="preload" as="image" href="/profile.webp" fetchpriority="high">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=JetBrains+Mono:wght@100..800&display=swap" rel="stylesheet">
-  <script type="importmap">
-{
-  "imports": {
-    "react": "https://aistudiocdn.com/react@^19.2.0",
-    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
-    "react/": "https://aistudiocdn.com/react@^19.2.0/",
-    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.555.0",
-    "framer-motion": "https://aistudiocdn.com/framer-motion@^12.23.24",
-    "@vitejs/plugin-react": "https://aistudiocdn.com/@vitejs/plugin-react@^5.1.1",
-    "vite": "https://aistudiocdn.com/vite@^7.2.4"
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Nithees Balaji Mohan",
+    "alternateName": ["Nithees Balaji", "NitheesBM"],
+    "url": "https://nithees.vercel.app",
+    "image": "https://nithees.vercel.app/profile.jpg",
+    "jobTitle": "Senior DevOps Engineer",
+    "worksFor": {
+      "@type": "Organization",
+      "name": "Tata Consultancy Services",
+      "sameAs": "https://www.tcs.com/"
+    },
+    "alumniOf": [
+      { "@type": "Organization", "name": "Rabbit Care" },
+      { "@type": "Organization", "name": "Brikl" },
+      { "@type": "Organization", "name": "Intertrust Technologies" },
+      { "@type": "Organization", "name": "BYJU'S" },
+      { "@type": "Organization", "name": "Binfex Technology Solutions" }
+    ],
+    "sameAs": [
+      "https://www.linkedin.com/in/nithees-balaji",
+      "https://github.com/nitheesb"
+    ],
+    "knowsAbout": [
+      "Kubernetes",
+      "Google Kubernetes Engine",
+      "Terraform",
+      "Google Cloud Platform",
+      "Amazon Web Services",
+      "Infrastructure as Code",
+      "Cloud Cost Optimization",
+      "CI/CD",
+      "Site Reliability Engineering",
+      "Platform Engineering",
+      "DevSecOps"
+    ],
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Bangkok",
+      "addressCountry": "TH"
+    },
+    "email": "mailto:nitheesbalaji@gmail.com",
+    "description": "Senior DevOps Engineer with 10 years building and operating cloud platforms. Kubernetes at scale, Terraform everywhere, and cloud spend that goes down instead of up."
   }
-}
-</script>
+  </script>
 </head>
 
 <body>
-  <div class="noise-overlay" aria-hidden="true"></div>
-  <main id="root"></main>
-  <script type="module" src="/index.tsx"></script>
-</body>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[999] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">Skip to content</a>
 
+  <div id="root"></div>
+
+  <noscript>
+    <div style="max-width:44rem;margin:4rem auto;padding:0 1.5rem;font-family:system-ui,sans-serif;line-height:1.6">
+      <h1>Nithees Balaji Mohan</h1>
+      <p><strong>Senior DevOps Engineer</strong> at Tata Consultancy Services (client: Allianz Technology), based in Bangkok, Thailand.</p>
+      <p>Ten years building and operating cloud platforms: Kubernetes across GKE, EKS and AKS; Terraform for everything that can be codified; and cloud cost work that took 18% off a production GCP bill while holding 99.99% uptime.</p>
+      <p>
+        <a href="mailto:nitheesbalaji@gmail.com">nitheesbalaji@gmail.com</a> &middot;
+        <a href="https://www.linkedin.com/in/nithees-balaji">LinkedIn</a> &middot;
+        <a href="https://github.com/nitheesb">GitHub</a> &middot;
+        <a href="/resume.pdf">Resume</a>
+      </p>
+    </div>
+  </noscript>
+
+  <script type="module" src="/src/main.tsx"></script>
+</body>
 </html>
