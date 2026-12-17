@@ -1,13 +1,25 @@
 {
-  "$comment": "Site moved to https://nithees.cv. Every path 308-redirects there; the Google Search Console verification file stays served so the Change of Address tool keeps working.",
   "redirects": [
-    { "source": "/resume.pdf", "destination": "https://nithees.cv/resume.pdf", "permanent": true },
-    { "source": "/((?!google41a41efec9c24141\\.html$).*)", "destination": "https://nithees.cv/", "permanent": true }
+    {
+      "source": "/resume.pdf",
+      "destination": "https://nithees.cv/resume.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/((?!google41a41efec9c24141\\.html$).*)",
+      "destination": "https://nithees.cv/",
+      "permanent": true
+    }
   ],
   "headers": [
     {
       "source": "/sitemap.xml",
-      "headers": [{ "key": "Content-Type", "value": "application/xml" }]
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/xml"
+        }
+      ]
     }
   ]
 }
